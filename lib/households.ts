@@ -1,6 +1,6 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { del, get, list, put } from "@vercel/blob";
-export type Person = { id: string; name: string; manager: boolean };
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
+import { del, get, list, put, BlobPreconditionFailedError } from "@vercel/blob";
+export type Person = { id: string; name: string; manager: boolean; codeVersion?: string };
 export type Household = { id: string; name: string; members: Person[] };
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 async function read<T>(path: string): Promise<T | null> {
@@ -20,7 +20,7 @@ export async function issueCode(householdId: string, memberId: string) {
 }
 export async function lookupCode(code: string) {
   if (!/^[a-f0-9]{48}$/.test(code)) return null;
-  return read<{ householdId: string; memberId: string }>(`household-credentials/${hash(code)}.json`);
+  return read<{ householdId: string; memberId: string; version?: string }>(`household-credentials/${hash(code)}.json`);
 }
 export async function createHousehold(name: string, owner: string) {
   const id = randomUUID();
@@ -65,4 +65,43 @@ export async function deleteManagedHousehold(id: string, memberId: string) {
     }
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);
+}
+
+export function managedCode(householdId: string, member: Person, secret: string) {
+  return createHmac("sha256", secret).update(`managed-code:${householdId}:${member.id}:${member.codeVersion ?? "initial"}`).digest("hex").slice(0, 48);
+}
+
+export async function changeMembers(id: string, actor: string, secret: string, change: { kind: "add"; name: string; manager: boolean } | { kind: "remove" | "rotate"; memberId: string }) {
+  const path = `households/${id}/members.json`;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const result = await get(path, { access: "private", useCache: false, headers: { "Accept-Encoding": "identity" } });
+    if (!result || result.statusCode !== 200) throw new Error("Household unavailable");
+    const household = await new Response(result.stream).json() as Household;
+    if (!household.members.some(person => person.id === actor && person.manager)) throw new Error("Unauthorized");
+    if (change.kind === "add") {
+      if (household.members.length >= 100) throw new Error("Member limit reached");
+      household.members.push({ id: randomBytes(12).toString("hex"), name: change.name, manager: change.manager, codeVersion: randomUUID() });
+    } else {
+      const target = household.members.find(person => person.id === change.memberId);
+      if (!target) throw new Error("Member not found");
+      if (change.kind === "remove") {
+        if (target.id === actor || (target.manager && household.members.filter(person => person.manager).length === 1)) throw new Error("Cannot remove this manager");
+        household.members = household.members.filter(person => person.id !== target.id);
+      } else target.codeVersion = randomUUID();
+    }
+    // Index deterministic codes before publishing the roster; sign-in validates the current version.
+    for (const person of household.members) {
+      const code = managedCode(id, person, secret);
+      const key = `household-credentials/${hash(code)}.json`;
+      if (!(await read(key))) {
+        try { await create(key, { householdId: id, memberId: person.id, version: person.codeVersion ?? "initial" }); }
+        catch (error) { if (!(await read(key))) throw error; }
+      }
+    }
+    try {
+      await put(path, JSON.stringify(household), { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true, ifMatch: result.blob.etag.replace(/^W\//, "") });
+      return;
+    } catch (error) { if (!(error instanceof BlobPreconditionFailedError)) throw error; }
+  }
+  throw new Error("Concurrent update; retry");
 }
