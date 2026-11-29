@@ -36,7 +36,8 @@ export async function signInWithCode(input: string) {
     const credential = await lookupCode(input.trim());
     if (!credential) return false;
     const household = await readHousehold(credential.householdId);
-    if (!household?.members.some(person => person.id === credential.memberId)) return false;
+    const person = household?.members.find(person => person.id === credential.memberId);
+    if (!household || !person || (credential.version ?? "initial") !== (person.codeVersion ?? "initial")) return false;
     await setSession(credential.memberId, config.secret, household.id);
     return true;
   }
@@ -50,7 +51,7 @@ export async function signInWithCode(input: string) {
   );
   if (!member) return false;
   const migrated = demoMode ? null : await readHousehold(legacyHouseholdId);
-  if (migrated && !migrated.members.some(person => person.id === member.id)) return false;
+  if (migrated && !migrated.members.some(person => person.id === member.id && !("codeVersion" in person && person.codeVersion))) return false;
   await setSession(member.id, config.secret, migrated?.id);
   return true;
 }
@@ -63,7 +64,7 @@ export async function signIn(token: string) {
     || !matches(signature, sign(config.secret, `invite:${id}`))) return false;
 
   const migrated = demoMode ? null : await readHousehold(legacyHouseholdId);
-  if (migrated && !migrated.members.some(person => person.id === id)) return false;
+  if (migrated && !migrated.members.some(person => person.id === id && !("codeVersion" in person && person.codeVersion))) return false;
   await setSession(id, config.secret, migrated?.id);
   return true;
 }
