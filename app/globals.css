@@ -397,3 +397,42 @@ summary::-webkit-details-marker { display: none; }
   .welcome-icon { display: none; }
   .stat { flex-direction: column; align-items: flex-start; }
 }
+
+/* Align mobile form controls and action groups without changing desktop layout. */
+@media (max-width: 620px) {
+  .entry-form, .quick-form .entry-form, .edit-form .entry-form,
+  .meal-availability-form, .checklist-add {
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    align-items: stretch; gap: 10px; min-width: 0;
+  }
+  .entry-form > *, .meal-availability-form > *, .checklist-add > * { min-width: 0; max-width: 100%; }
+  .entry-form label, .meal-availability-form label { width: 100%; }
+  .entry-form input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+  .entry-form select, .meal-availability-form select, .share-fallback input {
+    width: 100%; min-width: 0; max-width: 100%; min-height: 44px;
+    padding: 8px 12px; font-size: 16px; line-height: 1.4;
+  }
+  .entry-form .button, .meal-availability-form .button, .checklist-add .button {
+    width: 100%; min-height: 44px; margin: 0; justify-content: center;
+  }
+  .item-actions { align-items: center; gap: 8px; }
+  .item-actions > form, .item-actions > details:not([open]) { display: flex; align-items: center; max-width: 100%; }
+  .item-actions .button, .item-actions .edit-form > summary {
+    min-height: 44px; padding: 8px 10px; margin: 0; line-height: 1.25;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .item-actions > details[open] { flex: 1 1 100%; min-width: 0; }
+  .section-head > .quick-form { flex: 1 1 100%; }
+  .quick-form > summary { display: flex; align-items: center; justify-content: center; min-height: 44px; }
+  .calendar-controls { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+  .calendar-controls h2 { min-width: 0; overflow-wrap: anywhere; }
+  .calendar-controls .button { margin: 0; min-width: 44px; padding-inline: 8px; }
+  .calendar-agenda-head .calendar-controls { width: 100%; }
+  .calendar-entry-types { display: flex; align-items: stretch; gap: 8px; }
+  .calendar-entry-types .button { flex: 1 1 100px; min-width: 0; }
+  .share-row { align-items: center; gap: 8px; }
+  .share-row > :first-child { min-width: 0; flex: 1 1 140px; }
+  .grocery-category { align-items: center; gap: 8px; }
+  .grocery-category > * { min-width: 0; max-width: 100%; }
+  .entry-form fieldset { min-width: 0; max-width: 100%; }
+}
