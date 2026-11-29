@@ -298,7 +298,8 @@ export async function updateBoard(_: FormResult, form: FormData): Promise<FormRe
           if (!grocery || grocery.status !== "buy" || grocery.claimed_by) {
             return "That item has already been claimed or moved.";
           }
-          grocery.claimed_by = member.id;
+          grocery.status = "maintain";
+          grocery.claimed_by = null;
           break;
         case "grocery-release":
           if (grocery?.claimed_by !== member.id) return stale;
