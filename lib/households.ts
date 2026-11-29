@@ -71,7 +71,7 @@ export function managedCode(householdId: string, member: Person, secret: string)
   return createHmac("sha256", secret).update(`managed-code:${householdId}:${member.id}:${member.codeVersion ?? "initial"}`).digest("hex").slice(0, 48);
 }
 
-export async function changeMembers(id: string, actor: string, secret: string, change: { kind: "add"; name: string; manager: boolean } | { kind: "remove" | "rotate"; memberId: string }) {
+export async function changeMembers(id: string, actor: string, secret: string, change: { kind: "add"; name: string; manager: boolean } | { kind: "remove" | "rotate"; memberId: string } | { kind: "initialize" }) {
   const path = `households/${id}/members.json`;
   for (let attempt = 0; attempt < 4; attempt++) {
     const result = await get(path, { access: "private", useCache: false, headers: { "Accept-Encoding": "identity" } });
@@ -81,7 +81,7 @@ export async function changeMembers(id: string, actor: string, secret: string, c
     if (change.kind === "add") {
       if (household.members.length >= 100) throw new Error("Member limit reached");
       household.members.push({ id: randomBytes(12).toString("hex"), name: change.name, manager: change.manager, codeVersion: randomUUID() });
-    } else {
+    } else if (change.kind !== "initialize") {
       const target = household.members.find(person => person.id === change.memberId);
       if (!target) throw new Error("Member not found");
       if (change.kind === "remove") {
