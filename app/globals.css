@@ -347,3 +347,53 @@ summary::-webkit-details-marker { display: none; }
 .grocery-result:hover, .grocery-result:focus-visible { background: #eff5f1; }
 .grocery-result small, .grocery-category { font-size: .8rem; }
 .grocery-category { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* Mobile layout: preserve desktop styles and keep controls usable on touch screens. */
+@media (max-width: 850px) {
+  .sidebar nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sidebar nav a, .sidebar nav a:not(.family-link) {
+    min-width: 0; min-height: 48px; flex-direction: row; flex-wrap: wrap;
+    gap: 5px; padding: 8px 4px; font-size: .85rem; text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .sidebar nav .family-link { grid-column: auto; }
+  .sidebar .profile { min-width: 0; }
+  .profile button { width: 44px; height: 44px; }
+  .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat { min-width: 0; overflow-wrap: anywhere; }
+  .lanes { grid-template-columns: minmax(0, 1fr); }
+  .button, .quick-form summary, .edit-form summary { min-height: 44px; }
+  .button.plain, .button.danger { padding-inline: 8px; }
+  .checklist-toggle { width: 44px; height: 44px; flex: none; }
+  .entry-form input:not([type="hidden"]), .entry-form select,
+  .meal-availability-form select, .share-fallback input, textarea { font-size: 16px; }
+  .meal-availability-form select { min-height: 44px; max-width: 100%; }
+  .family-code { max-width: 100%; overflow-wrap: anywhere; }
+  .grocery-result { min-height: 44px; }
+}
+@media (max-width: 620px) {
+  .workspace-content { padding-inline: 12px; padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .sidebar { padding-top: max(12px, env(safe-area-inset-top, 0px)); }
+  .topbar, .share-row, .meal-slot-head, .calendar-controls { flex-wrap: wrap; }
+  .welcome h1 { font-size: clamp(1.65rem, 7vw, 2.4rem); }
+  .welcome > div { min-width: 0; }
+  .stat { flex-direction: row; align-items: center; padding: 10px; }
+  .section-head { gap: 10px; }
+  .quick-form .entry-form, .checklist-add { grid-template-columns: minmax(0, 1fr); }
+  .quick-form, .quick-form > summary { width: 100%; }
+  .auth-page { padding: 14px; }
+  .auth-card { min-width: 0; padding: 20px; overflow-wrap: anywhere; }
+  .calendar-day { min-height: 44px; }
+  .calendar-availability { max-width: 100%; overflow-wrap: anywhere; }
+  .calendar-controls .button { min-height: 44px; }
+  .meal-availability-form > label { flex: 1 1 140px; min-width: 0; }
+  .item-actions { gap: 6px; }
+  .grocery-category { flex-wrap: wrap; }
+}
+@media (max-width: 360px) {
+  .sidebar nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sidebar .brand { font-size: 1rem; }
+  .profile strong { max-width: 60px; }
+  .welcome-icon { display: none; }
+  .stat { flex-direction: column; align-items: flex-start; }
+}
