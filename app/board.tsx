@@ -284,7 +284,7 @@ export function Board({ section, data, member, people, currency, timeZone, date,
           return <Link key={key} href={key === "groceries" ? "/" : `/?section=${key}`}
             aria-current={section === key ? "page" : undefined}><Icon size={19} />{name}</Link>;
         })}
-        {member.manager && <Link className="family-link" href="/family"><Users size={19} />Family links</Link>}
+        {member.manager && <Link className="family-link" href="/family"><Users size={19} />Household settings</Link>}
       </nav>
       <div className="profile">
         <span className="avatar" aria-hidden="true">{member.name.slice(0, 1).toUpperCase()}</span>
