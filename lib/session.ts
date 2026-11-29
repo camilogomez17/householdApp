@@ -1,7 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { getConfig } from "./config";
-import { lookupCode, readHousehold } from "./households";
+import { getConfig, demoMode } from "./config";
+import { lookupCode, readHousehold, legacyHouseholdId } from "./households";
 
 const cookieName = "household_session";
 const sessionSeconds = 60 * 60 * 24 * 180;
@@ -49,7 +49,9 @@ export async function signInWithCode(input: string) {
     matches(code, accessCode(memberInvite(id, config.secret)).replaceAll("-", "")),
   );
   if (!member) return false;
-  await setSession(member.id, config.secret);
+  const migrated = demoMode ? null : await readHousehold(legacyHouseholdId);
+  if (migrated && !migrated.members.some(person => person.id === member.id)) return false;
+  await setSession(member.id, config.secret, migrated?.id);
   return true;
 }
 
@@ -60,7 +62,9 @@ export async function signIn(token: string) {
   if (!config.members.some((member) => member.id === id)
     || !matches(signature, sign(config.secret, `invite:${id}`))) return false;
 
-  await setSession(id, config.secret);
+  const migrated = demoMode ? null : await readHousehold(legacyHouseholdId);
+  if (migrated && !migrated.members.some(person => person.id === id)) return false;
+  await setSession(id, config.secret, migrated?.id);
   return true;
 }
 
@@ -93,7 +97,13 @@ export async function currentMember() {
   const [id, expires, signature] = value.split(".");
   const member = config.members.find((candidate) => candidate.id === id);
   if (!member || Number(expires) <= Math.floor(Date.now() / 1000)) return null;
-  return matches(signature, sign(config.secret, `session:${id}.${expires}`)) ? { ...member, householdId: undefined } : null;
+  if (!matches(signature, sign(config.secret, `session:${id}.${expires}`))) return null;
+  const migrated = demoMode ? null : await readHousehold(legacyHouseholdId);
+  if (migrated) {
+    const person = migrated.members.find(candidate => candidate.id === id);
+    return person ? { ...person, householdId: migrated.id } : null;
+  }
+  return { ...member, householdId: undefined };
 }
 
 export async function currentConfig() {
