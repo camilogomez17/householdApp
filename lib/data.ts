@@ -1,10 +1,11 @@
 import type { Recipe } from "./meal-catalog";
 import type { GrocerySection, GroceryCatalogItem } from "./grocery-sections";
-import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
+import { BlobPreconditionFailedError, del, get, put } from "@vercel/blob";
 import { randomUUID } from "node:crypto";
 import { link, mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { demoMode } from "./config";
 import { currentMember } from "./session";
+import { readHousehold } from "./households";
 
 export type MealSlot = "breakfast" | "lunch" | "dinner";
 export type MealProposal = { id: string; title: string; suggested_by: string; ingredients: string[]; votes: string[] };
@@ -216,7 +217,9 @@ export async function updateData(timeZone: string, update: Update) {
     return pending;
   }
 
+  if (!member.householdId && process.env.HOUSEHOLD_MIGRATION_MODE === "1") return "Household migration in progress. Try again later.";
   for (let attempt = 0; attempt < 4; attempt++) {
+    if (member.householdId && !(await readHousehold(member.householdId))?.members.some(person => person.id === member.id)) return "Household no longer available.";
     const { board, etag } = await readProduction(path);
     const error = update(board);
     if (error) return error;
@@ -225,6 +228,10 @@ export async function updateData(timeZone: string, update: Update) {
         access: "private", contentType: "application/json",
         addRandomSuffix: false, allowOverwrite: Boolean(etag), ifMatch: etag,
       });
+      if (member.householdId && !(await readHousehold(member.householdId))?.members.length) {
+        await del(path);
+        return "Household no longer available.";
+      }
       return;
     } catch (error) {
       if (error instanceof BlobPreconditionFailedError) continue;
