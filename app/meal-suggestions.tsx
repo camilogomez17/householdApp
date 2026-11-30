@@ -72,7 +72,7 @@ export function MealSuggestions({ stock, slot, catalog }: { stock: Grocery[]; sl
         <input type="checkbox" name="ingredientId" value={item.id} checked={selected.includes(item.id)} onChange={() => toggle(item.id)} />
         <span>{item.name}{item.quantity && <small> · {item.quantity}</small>}</span>
       </label>)}
-      {!stock.length && <p className="item-meta">No items in Maintain stock. Update groceries first.</p>}
+      {!stock.length && <p className="item-meta">No items in In stock. Update groceries first.</p>}
     </fieldset>
     <label>Dish<input name="title" list={listId} value={title} onChange={(event) => { const value = event.target.value; const recipe = recipes.find(row => normalizeMeal(row.title) === normalizeMeal(value)); if (recipe) choose(recipe.ids, recipe.title); else setTitle(value); }} maxLength={80} required /></label>
     <datalist id={listId}>{recipes.map(recipe => <option key={recipe.title} value={recipe.title} />)}</datalist>
