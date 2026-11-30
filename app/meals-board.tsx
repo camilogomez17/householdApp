@@ -125,6 +125,6 @@ export function MealsBoard({ meals, groceries, people, member, today, catalog }:
         </section>)}
       </div>
     </details>)}
-    <p className="item-meta">Suggestions and votes are shared with the household. Recipe suggestions identify missing ingredients; custom combinations use Maintain stock. Selection does not reserve or deduct quantities.</p>
+    <p className="item-meta">Suggestions and votes are shared with the household. Recipe suggestions identify missing ingredients; custom combinations use In stock. Selection does not reserve or deduct quantities.</p>
   </section>;
 }
