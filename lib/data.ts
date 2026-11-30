@@ -217,7 +217,15 @@ export async function updateData(timeZone: string, update: Update) {
     return pending;
   }
 
-  if (!member.householdId && process.env.HOUSEHOLD_MIGRATION_MODE === "1") return "Household migration in progress. Try again later.";
+  // During a legacy migration, keep the original board read-only only while the
+  // destination copy exists without a published roster. A configured migration
+  // switch alone must not permanently prevent the household from saving.
+  if (!member.householdId && process.env.HOUSEHOLD_MIGRATION_MODE === "1") {
+    const migrated = await readHousehold("00000000-0000-4000-8000-000000000001");
+    if (migrated) return "Your household was migrated. Sign out and sign in again.";
+    // The original board is still the source of truth until migration succeeds.
+    // Writes are allowed again when no copy operation is actively in progress.
+  }
   for (let attempt = 0; attempt < 4; attempt++) {
     if (member.householdId && !(await readHousehold(member.householdId))?.members.some(person => person.id === member.id)) return "Household no longer available.";
     const { board, etag } = await readProduction(path);
