@@ -14,7 +14,7 @@ import { logout, updateBoard } from "./actions";
 import { ActionForm, RefreshBoard, Submit } from "./forms";
 
 const sections = {
-  groceries: { name: "Groceries", icon: ShoppingBasket, description: "Keep track of groceries, stock to maintain, and what needs to go." },
+  groceries: { name: "Groceries", icon: ShoppingBasket, description: "Keep track of groceries, items in stock, and what needs to go." },
   chores: { name: "Chores", icon: ListChecks, description: "Assign work, check it off, and keep track of payouts." },
   calendar: { name: "Calendar", icon: CalendarDays, description: "See events, birthdays, and when everyone will be home or away." },
   meals: { name: "Meals", icon: UtensilsCrossed, description: "Plan meals together, vote, and coordinate cooking." },
@@ -23,7 +23,7 @@ const sections = {
 
 const groceryGroups = {
   buy: { label: "To buy", icon: ShoppingBasket, empty: "Nothing to buy right now." },
-  maintain: { label: "Maintain stock", icon: Check, empty: "No staples on this list yet." },
+  maintain: { label: "In stock", icon: Check, empty: "No items in stock yet." },
   remove: { label: "Remove", icon: Trash2, empty: "Nothing to clear out." },
 };
 
