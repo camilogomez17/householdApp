@@ -41,7 +41,7 @@ export function GroceryFields({ item, catalog }: { item?: Grocery; catalog: Groc
     </div>
     <label>Quantity or target<input name="quantity" placeholder="e.g. 2 cartons" defaultValue={item?.quantity} maxLength={40} /></label>
     <label>List<select name="status" defaultValue={item?.status ?? "buy"}>
-      <option value="buy">To buy</option><option value="maintain">Maintain stock</option><option value="remove">Remove</option>
+      <option value="buy">To buy</option><option value="maintain">In stock</option><option value="remove">Remove</option>
     </select></label>
   </>;
 }
