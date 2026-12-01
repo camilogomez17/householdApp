@@ -1,6 +1,6 @@
 import { GroceryFields } from "./grocery-fields";
 import type { GroceryCatalogItem } from "../lib/grocery-sections";
-import { grocerySections, grocerySection } from "../lib/grocery-sections";
+import { grocerySections, grocerySection, groceryShelfLife } from "../lib/grocery-sections";
 import { CalendarDays, Check, ChevronDown, ClipboardList, Clock3, CircleDollarSign, House, ListChecks,
   LogOut, Plus, ShoppingBasket, Trash2, Users, UtensilsCrossed, X } from "lucide-react";
 import Link from "next/link";
@@ -102,7 +102,7 @@ function ItemAction({ id, intent, label, assignee, variant = "plain" }: {
 function GroceryBoard({ items, member, people, catalog }: { items: Grocery[]; member: Viewer; people: Person[]; catalog: GroceryCatalogItem[] }) {
   return <>
     <div className="section-head">
-      <div><h2>Grocery lists</h2><p>Claim an item before shopping to avoid a double purchase.</p></div>
+      <div><h2>Grocery lists</h2><p>Claim purchased items to move them into stock. Spoilage dates are estimates; follow package and storage instructions.</p></div>
       <QuickForm intent="grocery-add" title="Add grocery"><GroceryFields catalog={catalog} /></QuickForm>
     </div>
     <div className="lanes">
@@ -121,6 +121,7 @@ function GroceryBoard({ items, member, people, catalog }: { items: Grocery[]; me
               <div className="item-title"><strong>{item.name}</strong>
                 {item.quantity && <small>{item.quantity}</small>}
               </div>
+              {status === "maintain" && groceryShelfLife(item.name) !== undefined && <small>{item.spoilageDate ? `Estimated spoilage: ${item.spoilageDate}` : "Estimated spoilage: unknown (edit to set date)"}</small>}
               {item.claimed_by && <span className="tag buy">Claimed by {memberName(people, item.claimed_by)}</span>}
               <div className="item-actions">
                 {status === "buy" && (!item.claimed_by
