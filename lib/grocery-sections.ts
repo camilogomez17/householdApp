@@ -36,3 +36,21 @@ const catalogGroups: Partial<Record<GrocerySection, string>> = {
   "Personal Care": "Toothpaste|Toothbrush|Shampoo|Conditioner|Deodorant|Body wash|Hand soap|Floss|Razor|Lotion|Sunscreen|Dental floss|Mouthwash|Face wash|Moisturizer|Lip balm|Shaving cream|Cotton swabs|Cotton balls|Facial tissues|Sanitary pads|Tampons|Bandages|Hair gel|Hair spray"
 };
 export const groceryCatalog: GroceryCatalogItem[] = grocerySections.flatMap(section => (catalogGroups[section] ?? "").split("|").filter(Boolean).map(name => ({ name, section })));
+
+export function groceryShelfLife(name: string): number | undefined {
+  const item = groceryCatalog.find(entry => normalizeGroceryName(entry.name) === normalizeGroceryName(name));
+  if (!item) return undefined;
+  const n = normalizeGroceryName(name);
+  if (item.section === "Produce") {
+    if (/raspberr|blackberr|strawberr|figs|basil|asparagus|mushroom|corn|okra/.test(n)) return 3;
+    if (/apple|potato|onion|garlic|shallot|squash|pumpkin/.test(n)) return 21;
+    if (/carrot|beet|cabbage|lemon|lime|orange|ginger|turnip|parsnip|grapefruit/.test(n)) return 14;
+    return 5;
+  }
+  if (item.section === "Meat & Poultry") return /bacon|hot dogs|salami|pepperoni/.test(n) ? 7 : /ground|chicken|turkey|sausage/.test(n) ? 1 : 3;
+  if (item.section === "Seafood") return n === "smoked salmon" ? 5 : 1;
+  if (item.section === "Dairy & Eggs") return /eggs|butter|margarine|cheddar|parmesan|swiss|gouda/.test(n) ? 21 : /milk/.test(n) ? 5 : 7;
+  if (item.section === "Bakery") return /cake|pie|croissant|donut|baguette/.test(n) ? 3 : 5;
+  if (item.section === "Beverages" && /juice|lemonade|coconut water/.test(n)) return 7;
+  return undefined;
+}
