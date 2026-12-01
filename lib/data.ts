@@ -21,6 +21,7 @@ export type MealPlan = {
 };
 
 export type Grocery = {
+  spoilageDate?: string;
   section?: GrocerySection;
   id: string;
   name: string;
