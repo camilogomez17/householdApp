@@ -3,7 +3,7 @@
 import { matchRecipe } from "../lib/ingredient-substitutions";
 import { mealCatalog, normalizeMeal } from "../lib/meal-catalog";
 
-import { grocerySections, normalizeGroceryName } from "../lib/grocery-sections";
+import { grocerySections, normalizeGroceryName, groceryShelfLife } from "../lib/grocery-sections";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -89,8 +89,8 @@ const task = z.discriminatedUnion("intent", [
   z.object({ intent: z.literal("list-item-edit"), id, itemId: id, label: name }),
   z.object({ intent: z.literal("list-item-check"), id, itemId: id, checked: z.enum(["yes", "no"]) }),
   z.object({ intent: z.literal("list-item-remove"), id, itemId: id }),
-  z.object({ intent: z.literal("grocery-add"), name, quantity: z.string().trim().max(40), status: groceryStatus, section: groceryDepartment }),
-  z.object({ intent: z.literal("grocery-edit"), id, name, quantity: z.string().trim().max(40), status: groceryStatus, section: groceryDepartment }),
+  z.object({ intent: z.literal("grocery-add"), name, quantity: z.string().trim().max(40), status: groceryStatus, section: groceryDepartment, spoilageDate: due.optional() }),
+  z.object({ intent: z.literal("grocery-edit"), id, name, quantity: z.string().trim().max(40), status: groceryStatus, section: groceryDepartment, spoilageDate: due.optional() }),
   z.object({ intent: z.enum(["grocery-claim", "grocery-release", "grocery-delete"]), id }),
   z.object({ intent: z.literal("chore-add"), name, assignee, reward: taskAmount, due }),
   z.object({ intent: z.literal("chore-edit"), id, name, due, assignee: assignee.optional(), reward: taskAmount.optional() }),
@@ -137,6 +137,7 @@ export async function updateBoard(_: FormResult, form: FormData): Promise<FormRe
   }
 
   const input = parsed.data;
+  const estimatedSpoilage = (name: string) => { const days = groceryShelfLife(name); return days === undefined ? undefined : shiftDate(householdDate(config.timeZone), days); };
   const repeatDays = scheduleForm ? form.getAll("repeatDay") : [];
   if (repeatDays.length > 7 || repeatDays.some((day) => typeof day !== "string" || !/^[0-6]$/.test(day))) {
     return { error: "Choose valid days for the weekly schedule." };
@@ -283,10 +284,11 @@ export async function updateBoard(_: FormResult, form: FormData): Promise<FormRe
         case "grocery-add":
           { const entry = { name: input.name, section: input.section }; board.groceryCatalog = [...board.groceryCatalog.filter(item => normalizeGroceryName(item.name) !== normalizeGroceryName(entry.name)), entry]; }
           board.groceries.unshift({ id: randomUUID(), name: input.name, quantity: input.quantity,
-            status: input.status, section: input.section, claimed_by: null });
+            status: input.status, section: input.section, claimed_by: null, spoilageDate: input.status === "maintain" && groceryShelfLife(input.name) !== undefined ? input.spoilageDate || estimatedSpoilage(input.name) : undefined });
           break;
         case "grocery-edit":
           if (!grocery) return stale;
+          grocery.spoilageDate = input.status !== "maintain" || groceryShelfLife(input.name) === undefined ? undefined : input.spoilageDate || (grocery.status === "maintain" && normalizeGroceryName(grocery.name) === normalizeGroceryName(input.name) ? grocery.spoilageDate : estimatedSpoilage(input.name));
           grocery.name = input.name;
           grocery.quantity = input.quantity;
           grocery.status = input.status;
@@ -299,6 +301,7 @@ export async function updateBoard(_: FormResult, form: FormData): Promise<FormRe
             return "That item has already been claimed or moved.";
           }
           grocery.status = "maintain";
+          grocery.spoilageDate = estimatedSpoilage(grocery.name);
           grocery.claimed_by = null;
           break;
         case "grocery-release":
