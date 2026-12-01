@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Grocery } from "../lib/data";
-import { groceryCatalog, grocerySection, grocerySections, normalizeGroceryName, type GroceryCatalogItem, type GrocerySection } from "../lib/grocery-sections";
+import { groceryCatalog, groceryShelfLife, grocerySection, grocerySections, normalizeGroceryName, type GroceryCatalogItem, type GrocerySection } from "../lib/grocery-sections";
 
 export function GroceryFields({ item, catalog }: { item?: Grocery; catalog: GroceryCatalogItem[] }) {
   const [name, setName] = useState(item?.name ?? "");
@@ -40,6 +40,7 @@ export function GroceryFields({ item, catalog }: { item?: Grocery; catalog: Groc
       </select></label>}
     </div>
     <label>Quantity or target<input name="quantity" placeholder="e.g. 2 cartons" defaultValue={item?.quantity} maxLength={40} /></label>
+    {groceryShelfLife(name) !== undefined && <label>Estimated spoilage date (optional)<input type="date" name="spoilageDate" defaultValue={item?.spoilageDate ?? ""} /></label>}
     <label>List<select name="status" defaultValue={item?.status ?? "buy"}>
       <option value="buy">To buy</option><option value="maintain">In stock</option><option value="remove">Remove</option>
     </select></label>
