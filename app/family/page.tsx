@@ -26,8 +26,11 @@ export default async function FamilyLinks() {
     <p>Access codes are private. Managers can view and manage codes for their own household.</p>
     <section><h2>Members and access codes</h2>
       {codes.map(({person, code}) => <div className="item" key={person.id}>
-        <strong>{person.name} · {person.manager ? "Manager" : "Member"}</strong>
-        {code ? <code style={{overflowWrap:"anywhere"}}>{code}</code> : <p>Code not initialized. Ask a manager to generate codes.</p>}
+        <div className="family-access-row">
+          <strong>{person.name} · <span>{person.manager ? "Manager" : "Member"}</span></strong>
+          {code && <code>{code}</code>}
+        </div>
+        {!code && <p>Code not initialized. Ask a manager to generate codes.</p>}
         {viewer.manager && household && <details><summary>Manage member</summary>
           <ActionForm action={manageMembers} className="entry-form">
             <input type="hidden" name="householdId" value={household.id}/><input type="hidden" name="memberId" value={person.id}/><input type="hidden" name="kind" value="rotate"/>

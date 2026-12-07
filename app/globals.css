@@ -186,6 +186,18 @@ summary::-webkit-details-marker { display: none; }
 
 .family-card { width: min(100%, 520px); }
 .family-card h1 { margin-top: 12px; }
+.family-access-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+.family-access-row strong, .family-access-row code {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.family-access-row strong span { white-space: nowrap; }
 .share-list { padding: 0; list-style: none; margin-block: 6px; border-top: 1px solid var(--line); }
 .share-list li { padding-block: 10px; border-bottom: 1px solid var(--line); }
 .share-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
